@@ -856,8 +856,8 @@
     });
   }
 
-  // Assign stagger indices to grids & split layouts
-  document.querySelectorAll(".kl-grid-3, .kl-reviews-grid, .kl-story-split").forEach((container) => {
+  // Assign stagger indices to grids & filter bars (note: .kl-story-split uses directional CSS)
+  document.querySelectorAll(".kl-grid-3, .kl-reviews-grid, .kl-filter-bar").forEach((container) => {
     if (container.classList.contains("kl-reveal")) {
       container.classList.add("kl-reveal-stagger");
       Array.from(container.children).forEach((child, idx) => {
