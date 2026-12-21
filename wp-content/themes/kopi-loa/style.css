@@ -2842,3 +2842,121 @@ h1, h2, h3, h4 {
   background: var(--kl-basil);
   transform: translate3d(0, -3px, 0) scale(1.04);
 }
+
+/* =========================================================
+   SMOOTH SECTION POLISH (STORY, BREW, PAKET, GALERI, CTA)
+   ========================================================= */
+.kl-story-photo-badge {
+  animation: klCupFloat 6s ease-in-out infinite;
+}
+
+.kl-metric-box {
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.kl-metric-box:hover {
+  transform: translateY(-4px);
+  border-color: var(--kl-basil);
+  box-shadow: 0 12px 24px rgba(74, 55, 40, 0.1);
+}
+
+.kl-activity-card,
+.kl-review-card {
+  transition:
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.42s ease,
+    border-color 0.3s ease;
+}
+
+.kl-activity-card:hover,
+.kl-review-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(111, 78, 55, 0.55);
+  box-shadow: 0 18px 34px rgba(58, 30, 16, 0.1);
+}
+
+.kl-dark-card {
+  transition:
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease,
+    box-shadow 0.42s ease;
+}
+
+.kl-dark-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(242, 236, 226, 0.45);
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.35);
+}
+
+.kl-gallery-card {
+  overflow: hidden;
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.45s ease;
+}
+
+.kl-gallery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(58, 30, 16, 0.14);
+}
+
+.kl-gallery-card img {
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
+}
+
+.kl-gallery-card:hover img {
+  transform: scale(1.06);
+}
+
+.kl-gallery-card figcaption {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+}
+
+.kl-gallery-card:hover figcaption {
+  transform: translateY(-2px);
+}
+
+.kl-cta-banner {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+}
+
+.kl-cta-banner::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: radial-gradient(circle at 80% 20%, rgba(242, 236, 226, 0.14), transparent 55%);
+  pointer-events: none;
+  animation: klCtaGlow 7s ease-in-out infinite alternate;
+}
+
+@keyframes klCtaGlow {
+  from { transform: translate3d(-4%, 2%, 0) scale(1); }
+  to { transform: translate3d(4%, -3%, 0) scale(1.08); }
+}
+
+.kl-cta-banner:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 48px rgba(20, 20, 20, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kl-story-photo-badge,
+  .kl-cta-banner::before {
+    animation: none !important;
+  }
+  .kl-metric-box,
+  .kl-activity-card,
+  .kl-review-card,
+  .kl-dark-card,
+  .kl-gallery-card,
+  .kl-gallery-card img,
+  .kl-gallery-card figcaption,
+  .kl-cta-banner {
+    transition: none !important;
+  }
+}

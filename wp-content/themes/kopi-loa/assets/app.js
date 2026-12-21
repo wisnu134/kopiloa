@@ -911,6 +911,40 @@
   } else {
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
+
+  // Smooth count-up animation for story metrics (e.g. 60+, 14+, 7)
+  const metricNumbers = document.querySelectorAll(".kl-metric-box strong");
+  if (metricNumbers.length > 0 && !prefersReducedMotion && "IntersectionObserver" in window) {
+    const metricIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          metricIo.unobserve(el);
+          const raw = el.textContent.trim();
+          const match = raw.match(/^(\d+)(.*)$/);
+          if (!match) return;
+          const target = parseInt(match[1], 10);
+          const suffix = match[2] || "";
+          const duration = 900;
+          const start = performance.now();
+          function tick(now) {
+            const elapsed = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - elapsed, 3);
+            el.textContent = `${Math.round(target * eased)}${suffix}`;
+            if (elapsed < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              el.textContent = raw;
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+      },
+      { threshold: 0.4 }
+    );
+    metricNumbers.forEach((el) => metricIo.observe(el));
+  }
   // Initial render from static fallback, then hydrate from database API
   renderCatalog(activeMenuItems);
   loadMenusFromApi();
