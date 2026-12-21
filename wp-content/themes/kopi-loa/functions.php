@@ -180,6 +180,65 @@ add_action('admin_enqueue_scripts', function (string $hook): void {
 });
 
 /**
+ * Automatically compress & convert uploaded raster images (JPG/PNG/BMP) to WebP.
+ * Also downscales oversized photos (>1920px) so uploads stay lightweight.
+ */
+function kl_compress_upload_to_webp(array $upload, string $context = 'upload'): array
+{
+    if (!empty($upload['error']) || empty($upload['file']) || empty($upload['type'])) {
+        return $upload;
+    }
+
+    $convertible_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/bmp'];
+    if (!in_array(strtolower($upload['type']), $convertible_types, true)) {
+        return $upload;
+    }
+
+    if (!file_exists($upload['file']) || !wp_image_editor_supports(['mime_type' => 'image/webp'])) {
+        return $upload;
+    }
+
+    $editor = wp_get_image_editor($upload['file']);
+    if (is_wp_error($editor)) {
+        return $upload;
+    }
+
+    $size = $editor->get_size();
+    if (!is_wp_error($size) && (!empty($size['width']) && !empty($size['height']))) {
+        $max_dim = 1920;
+        if ($size['width'] > $max_dim || $size['height'] > $max_dim) {
+            $editor->resize($max_dim, $max_dim, false);
+        }
+    }
+
+    $editor->set_quality(82);
+
+    $path_info = pathinfo($upload['file']);
+    $dir = $path_info['dirname'] ?? '';
+    $base_name = $path_info['filename'] ?? 'image';
+    $webp_filename = wp_unique_filename($dir, $base_name . '.webp');
+    $webp_path = trailingslashit($dir) . $webp_filename;
+
+    $saved = $editor->save($webp_path, 'image/webp');
+    if (is_wp_error($saved) || empty($saved['path']) || !file_exists($saved['path'])) {
+        return $upload;
+    }
+
+    // Remove original uncompressed file after WebP is safely written
+    if ($saved['path'] !== $upload['file'] && file_exists($upload['file'])) {
+        @unlink($upload['file']);
+    }
+
+    $url_dir = dirname($upload['url']);
+    $upload['file'] = $saved['path'];
+    $upload['url'] = trailingslashit($url_dir) . basename($saved['path']);
+    $upload['type'] = 'image/webp';
+
+    return $upload;
+}
+add_filter('wp_handle_upload', 'kl_compress_upload_to_webp', 10, 2);
+
+/**
  * Create & auto-seed Kopi Loa tables in the active WordPress database.
  */
 function kl_install_db(): void
