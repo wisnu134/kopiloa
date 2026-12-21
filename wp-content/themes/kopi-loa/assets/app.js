@@ -143,7 +143,8 @@
     const fragment = document.createDocumentFragment();
     items.forEach((item, idx) => {
       const card = document.createElement("article");
-      card.className = "kl-unit-card";
+      card.className = "kl-unit-card kl-card-reveal";
+      card.style.setProperty("--kl-card-delay", `${(idx % 4) * 55}ms`);
       card.dataset.cat = item.cat;
       card.dataset.rec = item.rec ? "true" : "false";
       card.dataset.menuIndex = String(idx);
@@ -188,6 +189,9 @@
     grid.appendChild(fragment);
     updateFilterCounts(items);
     applyCatalogFilter();
+    if (typeof observeCatalogCards === "function") {
+      observeCatalogCards();
+    }
   }
 
   async function loadMenusFromApi() {
@@ -225,7 +229,14 @@
       const show = matchCat && matchRec && matchSearch;
 
       card.classList.toggle("is-hidden", !show);
-      if (show) visible += 1;
+      if (show) {
+        visible += 1;
+        if (typeof cardObserver !== "undefined" && cardObserver) {
+          cardObserver.observe(card);
+        } else {
+          card.classList.add("is-visible");
+        }
+      }
     });
 
     if (visibleCountEl) {
@@ -752,22 +763,139 @@
     }
   }
 
-  // 7. Scroll Progress (rAF-throttled) & Reveal
+  // 7. Scroll Progress, Parallax, Scroll-Spy & Lively Reveal
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const progressBar = document.getElementById("kl-progress-bar");
+  const heroSection = document.querySelector(".kl-hero-bb");
+  const storyPhoto = document.querySelector(".kl-story-photo");
+  const navLinks = Array.from(document.querySelectorAll(".kl-bb-nav a[href^='#']"));
+  const navSections = navLinks
+    .map((link) => {
+      const id = link.getAttribute("href").slice(1);
+      const target = document.getElementById(id);
+      return target ? { link, target } : null;
+    })
+    .filter(Boolean);
+
+  // Floating Back-to-Top button
+  const backTopBtn = document.createElement("button");
+  backTopBtn.type = "button";
+  backTopBtn.className = "kl-back-top";
+  backTopBtn.setAttribute("aria-label", "Kembali ke atas");
+  backTopBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`;
+  backTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+  });
+  document.body.appendChild(backTopBtn);
+
+  function updateScrollEffects() {
+    const scrollY = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${ratio})`;
+    }
+
+    backTopBtn.classList.toggle("is-visible", scrollY > 520);
+
+    if (!prefersReducedMotion) {
+      if (heroSection) {
+        const heroH = heroSection.offsetHeight || 600;
+        const heroProgress = Math.min(1.2, Math.max(0, scrollY / heroH));
+        heroSection.style.setProperty("--kl-hero-p", heroProgress.toFixed(3));
+      }
+
+      if (storyPhoto) {
+        const rect = storyPhoto.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        if (rect.bottom > 0 && rect.top < vh) {
+          const p = (vh - rect.top) / (vh + rect.height) - 0.5;
+          storyPhoto.style.setProperty("--kl-story-p", p.toFixed(3));
+        }
+      }
+    }
+
+    if (navSections.length > 0) {
+      const marker = scrollY + 140;
+      let activeItem = navSections[0];
+      for (const item of navSections) {
+        if (item.target.offsetTop <= marker) {
+          activeItem = item;
+        }
+      }
+      navSections.forEach((item) => {
+        item.link.classList.toggle("is-active", item === activeItem && scrollY > 120);
+      });
+    }
+  }
+
   let scrollTicking = false;
   window.addEventListener("scroll", () => {
-    if (!progressBar || scrollTicking) return;
+    if (scrollTicking) return;
     scrollTicking = true;
     requestAnimationFrame(() => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      progressBar.style.transform = `scaleX(${ratio})`;
+      updateScrollEffects();
       scrollTicking = false;
     });
   }, { passive: true });
+  updateScrollEffects();
+
+  // Subtle 3D mouse tilt on hero coffee cup (desktop pointer only)
+  if (heroSection && !prefersReducedMotion && window.matchMedia && window.matchMedia("(hover: hover)").matches) {
+    heroSection.addEventListener("mousemove", (e) => {
+      const rect = heroSection.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      heroSection.style.setProperty("--kl-tilt-y", `${(nx * 8).toFixed(2)}deg`);
+      heroSection.style.setProperty("--kl-tilt-x", `${(-ny * 6).toFixed(2)}deg`);
+    });
+    heroSection.addEventListener("mouseleave", () => {
+      heroSection.style.setProperty("--kl-tilt-y", "0deg");
+      heroSection.style.setProperty("--kl-tilt-x", "0deg");
+    });
+  }
+
+  // Assign stagger indices to grids & split layouts
+  document.querySelectorAll(".kl-grid-3, .kl-reviews-grid, .kl-story-split").forEach((container) => {
+    if (container.classList.contains("kl-reveal")) {
+      container.classList.add("kl-reveal-stagger");
+      Array.from(container.children).forEach((child, idx) => {
+        child.style.setProperty("--kl-i", String(idx));
+      });
+    }
+  });
+
+  // Catalog card scroll-in cascade observer
+  var cardObserver = null;
+  function observeCatalogCards() {
+    const cards = document.querySelectorAll(".kl-unit-card.kl-card-reveal");
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+      cards.forEach((c) => c.classList.add("is-visible"));
+      return;
+    }
+    if (!cardObserver) {
+      cardObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              cardObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
+      );
+    }
+    cards.forEach((c) => {
+      if (!c.classList.contains("is-hidden")) {
+        cardObserver.observe(c);
+      }
+    });
+  }
 
   const reveals = document.querySelectorAll(".kl-reveal");
-  if ("IntersectionObserver" in window) {
+  if (!prefersReducedMotion && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -777,7 +905,7 @@
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
     );
     reveals.forEach((el) => io.observe(el));
   } else {

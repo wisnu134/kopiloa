@@ -129,14 +129,14 @@ function kl_enqueue_assets(): void
         'kopi-loa-style',
         get_stylesheet_uri(),
         ['kopi-loa-fonts'],
-        KL_THEME_VERSION
+        (string) filemtime(get_stylesheet_directory() . '/style.css')
     );
 
     wp_enqueue_script(
         'kopi-loa-app',
         get_template_directory_uri() . '/assets/app.js',
         [],
-        KL_THEME_VERSION,
+        (string) filemtime(get_template_directory() . '/assets/app.js'),
         ['in_footer' => true, 'strategy' => 'defer']
     );
 
