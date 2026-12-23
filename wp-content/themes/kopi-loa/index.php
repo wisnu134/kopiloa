@@ -20,10 +20,6 @@
       <div class="kl-topbar-item">
         <span><?php echo esc_html($kl_s['topbar_left']); ?></span>
       </div>
-      <div class="kl-topbar-item kl-topbar-status">
-        <span class="kl-status-dot" id="kl-status-dot" aria-hidden="true"></span>
-        <span id="kl-status-text">Sedang Buka · <?php echo esc_html($kl_s['hours_weekday']); ?> WIB</span>
-      </div>
       <div class="kl-topbar-item kl-topbar-right">
         <span><?php echo esc_html($kl_s['topbar_right']); ?></span>
       </div>
@@ -129,26 +125,6 @@
       </div>
     </div>
   </section>
-
-  <!-- Marquee Strip -->
-  <div class="kl-marquee" aria-hidden="true">
-    <div class="kl-marquee-track">
-      <span>SIGNATURE COFFEE</span><span class="kl-dot">·</span>
-      <span>MANUAL BREW V60 &amp; JAPANESE</span><span class="kl-dot">·</span>
-      <span>REFRESHER TROPICAL</span><span class="kl-dot">·</span>
-      <span>NON COFFEE FAVORIT</span><span class="kl-dot">·</span>
-      <span>SNACK SANTUY</span><span class="kl-dot">·</span>
-      <span>RICE BOWL HANGAT</span><span class="kl-dot">·</span>
-      <span>KOPI LOA INDONESIA</span><span class="kl-dot">·</span>
-      <span>SIGNATURE COFFEE</span><span class="kl-dot">·</span>
-      <span>MANUAL BREW V60 &amp; JAPANESE</span><span class="kl-dot">·</span>
-      <span>REFRESHER TROPICAL</span><span class="kl-dot">·</span>
-      <span>NON COFFEE FAVORIT</span><span class="kl-dot">·</span>
-      <span>SNACK SANTUY</span><span class="kl-dot">·</span>
-      <span>RICE BOWL HANGAT</span><span class="kl-dot">·</span>
-      <span>KOPI LOA INDONESIA</span><span class="kl-dot">·</span>
-    </div>
-  </div>
 
   <!-- About Bento Section -->
   <section class="kl-section kl-section-paper" id="tentang">
@@ -516,60 +492,46 @@
     </div>
   </section>
 
-  <!-- 4-Column Footer -->
+  <!-- Dark Espresso Editorial Footer -->
   <footer class="kl-footer">
     <div class="kl-container">
-      <div class="kl-footer-grid">
-        <div>
+      <div class="kl-footer-top">
+        <div class="kl-footer-identity">
           <div class="kl-footer-brand">
             <strong><?php echo esc_html($kl_s['hero_top'] . ' ' . $kl_s['hero_bottom']); ?></strong>
-            <span><?php echo esc_html($kl_s['instagram']); ?></span>
+            <span class="kl-footer-handle"><?php echo esc_html($kl_s['instagram']); ?></span>
           </div>
           <p class="kl-footer-desc"><?php echo esc_html($kl_s['footer_desc']); ?></p>
+
+          <div class="kl-social-pills">
+            <a href="#kontak" class="kl-social-pill" data-reserve-unit="Chat Kasir Kopi Loa" data-reserve-price="-">
+              <span class="kl-social-icon kl-icon-wa">WA</span>
+              <span>WhatsApp Order</span>
+            </a>
+            <a href="<?php echo esc_url($kl_s['instagram_url']); ?>" target="_blank" rel="noopener noreferrer" class="kl-social-pill">
+              <span class="kl-social-icon kl-icon-ig">IG</span>
+              <span><?php echo esc_html($kl_s['instagram']); ?></span>
+            </a>
+            <a href="#katalog" class="kl-social-pill">
+              <span class="kl-social-icon kl-icon-tt">KL</span>
+              <span>E-Katalog Digital</span>
+            </a>
+          </div>
         </div>
 
-        <div>
-          <h4>Jelajahi</h4>
-          <ul>
-            <li><a href="#tentang">Tentang Kami</a></li>
-            <li><a href="#katalog">E-Katalog Menu</a></li>
-            <li><a href="#brew">Manual Brew &amp; Food</a></li>
-            <li><a href="#paket">Paket Nongkrong</a></li>
-            <li><a href="#galeri">Galeri</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4>Jam Operasional</h4>
+        <div class="kl-footer-hours-card">
+          <h4>Jam Operasional Kedai</h4>
           <ul class="kl-hours-list">
             <li><span>Senin – Jumat</span><strong><?php echo esc_html($kl_s['hours_weekday']); ?></strong></li>
             <li><span>Sabtu – Minggu</span><strong><?php echo esc_html($kl_s['hours_weekend']); ?></strong></li>
             <li><span>Last Order</span><strong><?php echo esc_html($kl_s['hours_last_order']); ?></strong></li>
           </ul>
         </div>
-
-        <div>
-          <h4>Sosial Media</h4>
-          <div class="kl-social-list">
-            <a href="#kontak" class="kl-social-item" data-reserve-unit="Chat Kasir Kopi Loa" data-reserve-price="-">
-              <span class="kl-social-icon kl-icon-wa">WA</span>
-              <span>WhatsApp Order</span>
-            </a>
-            <a href="<?php echo esc_url($kl_s['instagram_url']); ?>" target="_blank" rel="noopener noreferrer" class="kl-social-item">
-              <span class="kl-social-icon kl-icon-ig">IG</span>
-              <span><?php echo esc_html($kl_s['instagram']); ?></span>
-            </a>
-            <a href="#katalog" class="kl-social-item">
-              <span class="kl-social-icon kl-icon-tt">KL</span>
-              <span>E-Katalog Digital</span>
-            </a>
-          </div>
-        </div>
       </div>
 
       <div class="kl-footer-bottom">
         <span><?php echo esc_html($kl_s['copyright']); ?></span>
-        <div style="display:flex;gap:1.25rem;align-items:center;">
+        <div class="kl-footer-links">
           <a href="<?php echo esc_url(admin_url('admin.php?page=kopi-loa-admin')); ?>">Kelola Menu &amp; Pesanan</a>
           <a href="#top">Kembali ke Atas ↑</a>
         </div>

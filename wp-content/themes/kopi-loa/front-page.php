@@ -20,10 +20,6 @@
       <div class="kl-topbar-item">
         <span><?php echo esc_html($kl_s['topbar_left']); ?></span>
       </div>
-      <div class="kl-topbar-item kl-topbar-status">
-        <span class="kl-status-dot" id="kl-status-dot" aria-hidden="true"></span>
-        <span id="kl-status-text">Sedang Buka · <?php echo esc_html($kl_s['hours_weekday']); ?> WIB</span>
-      </div>
       <div class="kl-topbar-item kl-topbar-right">
         <span><?php echo esc_html($kl_s['topbar_right']); ?></span>
       </div>
@@ -130,26 +126,6 @@
       </div>
     </div>
   </section>
-
-  <!-- Marquee Strip -->
-  <div class="kl-marquee" aria-hidden="true">
-    <div class="kl-marquee-track">
-      <span>SIGNATURE COFFEE</span><span class="kl-dot">·</span>
-      <span>MANUAL BREW V60 &amp; JAPANESE</span><span class="kl-dot">·</span>
-      <span>REFRESHER TROPICAL</span><span class="kl-dot">·</span>
-      <span>NON COFFEE FAVORIT</span><span class="kl-dot">·</span>
-      <span>SNACK SANTUY</span><span class="kl-dot">·</span>
-      <span>RICE BOWL HANGAT</span><span class="kl-dot">·</span>
-      <span>KOPI LOA INDONESIA</span><span class="kl-dot">·</span>
-      <span>SIGNATURE COFFEE</span><span class="kl-dot">·</span>
-      <span>MANUAL BREW V60 &amp; JAPANESE</span><span class="kl-dot">·</span>
-      <span>REFRESHER TROPICAL</span><span class="kl-dot">·</span>
-      <span>NON COFFEE FAVORIT</span><span class="kl-dot">·</span>
-      <span>SNACK SANTUY</span><span class="kl-dot">·</span>
-      <span>RICE BOWL HANGAT</span><span class="kl-dot">·</span>
-      <span>KOPI LOA INDONESIA</span><span class="kl-dot">·</span>
-    </div>
-  </div>
 
   <!-- Coffee House Story & Highlights Section -->
   <section class="kl-section kl-section-paper" id="tentang">
@@ -653,81 +629,66 @@
     </div>
   </section>
 
-  <!-- 4-Column Footer -->
+  <!-- Dark Espresso Editorial Footer -->
   <footer class="kl-footer">
     <div class="kl-container">
-      <div class="kl-footer-grid">
-        <div>
+      <div class="kl-footer-top">
+        <div class="kl-footer-identity">
           <div class="kl-footer-brand">
             <strong><?php echo esc_html($kl_s['hero_top'] . ' ' . $kl_s['hero_bottom']); ?></strong>
-            <span><?php echo esc_html($kl_s['instagram']); ?></span>
+            <span class="kl-footer-handle"><?php echo esc_html($kl_s['instagram']); ?></span>
           </div>
           <p class="kl-footer-desc"><?php echo esc_html($kl_s['footer_desc']); ?></p>
-        </div>
 
-        <div>
-          <h4>Jelajahi</h4>
-          <ul>
-            <li><a href="#tentang">Tentang Kami</a></li>
-            <li><a href="#katalog">E-Katalog Menu</a></li>
-            <li><a href="#brew">Manual Brew &amp; Food</a></li>
-            <li><a href="#reservasi">Reservasi &amp; Event</a></li>
-            <li><a href="#ulasan">Ulasan &amp; Rating</a></li>
-            <li><a href="#galeri">Galeri</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4>Jam Operasional</h4>
-          <ul class="kl-hours-list">
-            <li><span>Senin – Jumat</span><strong><?php echo esc_html($kl_s['hours_weekday']); ?></strong></li>
-            <li><span>Sabtu – Minggu</span><strong><?php echo esc_html($kl_s['hours_weekend']); ?></strong></li>
-            <li><span>Last Order</span><strong><?php echo esc_html($kl_s['hours_last_order']); ?></strong></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4>Sosial Media</h4>
-          <div class="kl-social-list">
-            <a href="#reservasi" class="kl-social-item" data-open-reserve="Reservasi Meja / Tempat">
+          <div class="kl-social-pills">
+            <a href="#reservasi" class="kl-social-pill" data-open-reserve="Reservasi Meja / Tempat">
               <span class="kl-social-icon kl-icon-wa">
                 <?php if (!empty($kl_s['social_wa_icon'])): ?>
                   <img src="<?php echo esc_url($kl_s['social_wa_icon']); ?>" alt="WhatsApp" />
                 <?php else: ?>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                 <?php endif; ?>
               </span>
               <span><?php echo esc_html($kl_s['social_wa_label']); ?></span>
             </a>
 
-            <a href="<?php echo esc_url($kl_s['instagram_url']); ?>" target="_blank" rel="noopener noreferrer" class="kl-social-item">
+            <a href="<?php echo esc_url($kl_s['instagram_url']); ?>" target="_blank" rel="noopener noreferrer" class="kl-social-pill">
               <span class="kl-social-icon kl-icon-ig">
                 <?php if (!empty($kl_s['social_ig_icon'])): ?>
                   <img src="<?php echo esc_url($kl_s['social_ig_icon']); ?>" alt="Instagram" />
                 <?php else: ?>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                 <?php endif; ?>
               </span>
               <span><?php echo esc_html($kl_s['instagram']); ?></span>
             </a>
 
-            <a href="<?php echo esc_url($kl_s['social_extra_url']); ?>" class="kl-social-item" <?php echo strpos($kl_s['social_extra_url'], 'http') === 0 ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>>
+            <a href="<?php echo esc_url($kl_s['social_extra_url']); ?>" class="kl-social-pill" <?php echo strpos($kl_s['social_extra_url'], 'http') === 0 ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>>
               <span class="kl-social-icon kl-icon-tt">
                 <?php if (!empty($kl_s['social_extra_icon'])): ?>
                   <img src="<?php echo esc_url($kl_s['social_extra_icon']); ?>" alt="<?php echo esc_attr($kl_s['social_extra_label']); ?>" />
                 <?php else: ?>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
                 <?php endif; ?>
               </span>
               <span><?php echo esc_html($kl_s['social_extra_label']); ?></span>
             </a>
           </div>
         </div>
+
+        <div class="kl-footer-hours-card">
+          <h4>Jam Operasional Kedai</h4>
+          <ul class="kl-hours-list">
+            <li><span>Senin – Jumat</span><strong><?php echo esc_html($kl_s['hours_weekday']); ?></strong></li>
+            <li><span>Sabtu – Minggu</span><strong><?php echo esc_html($kl_s['hours_weekend']); ?></strong></li>
+            <li><span>Last Order</span><strong><?php echo esc_html($kl_s['hours_last_order']); ?></strong></li>
+          </ul>
+        </div>
       </div>
 
       <div class="kl-footer-bottom">
         <span><?php echo esc_html($kl_s['copyright']); ?></span>
-        <div style="display:flex;gap:1.25rem;align-items:center;">
+        <div class="kl-footer-links">
           <a href="<?php echo esc_url(admin_url('admin.php?page=kopi-loa-admin')); ?>">Kelola Menu &amp; Pesanan</a>
           <a href="#top">Kembali ke Atas ↑</a>
         </div>

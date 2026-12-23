@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('KL_THEME_VERSION', '1.2.6');
+define('KL_THEME_VERSION', '1.2.7');
 
 function kl_default_settings(): array
 {
@@ -298,6 +298,12 @@ function kl_install_db(): void
         PRIMARY KEY  (id)
     ) {$charset};");
 
+    // Ensure image_url column exists on legacy tables where dbDelta may have skipped ALTER
+    $col_exists = $wpdb->get_results($wpdb->prepare("SHOW COLUMNS FROM {$t_menu} LIKE %s", 'image_url'));
+    if (empty($col_exists)) {
+        $wpdb->query("ALTER TABLE {$t_menu} ADD COLUMN image_url VARCHAR(500) DEFAULT NULL");
+    }
+
     if ((int) $wpdb->get_var("SELECT COUNT(*) FROM {$t_cat}") === 0) {
         $cats = [
             ['signature', 'Signature', 1],
@@ -446,13 +452,15 @@ add_action('rest_api_init', function (): void {
 
             $cats = $wpdb->get_results("SELECT slug, name, sort_order FROM {$t_cat} ORDER BY sort_order ASC", ARRAY_A);
 
-            return new WP_REST_Response([
+            $res = new WP_REST_Response([
                 'ok'         => true,
                 'driver'     => 'wordpress-wpdb',
                 'categories' => $cats ?: [],
                 'count'      => count($items),
                 'items'      => $items,
             ], 200);
+            $res->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+            return $res;
         },
     ]);
 
@@ -629,7 +637,7 @@ function kl_render_admin_page(): void
 
             foreach ($url_fields as $k) {
                 if (array_key_exists($k, $_POST)) {
-                    $current[$k] = esc_url_raw((string) $_POST[$k]);
+                    $current[$k] = esc_url_raw(trim((string) wp_unslash($_POST[$k])));
                 }
             }
             foreach ($text_fields as $k) {
@@ -659,22 +667,26 @@ function kl_render_admin_page(): void
                 'is_recommended' => !empty($_POST['is_recommended']) ? 1 : 0,
                 'note'           => sanitize_text_field(wp_unslash((string) ($_POST['note'] ?? ''))),
                 'tags_json'      => wp_json_encode($tags),
-                'image_url'      => esc_url_raw((string) ($_POST['image_url'] ?? '')) ?: null,
+                'image_url'      => esc_url_raw(trim((string) wp_unslash($_POST['image_url'] ?? ''))) ?: null,
             ]);
             echo '<div class="notice notice-success is-dismissible"><p>Menu baru berhasil ditambahkan.</p></div>';
         } elseif ($action === 'update_menu_photo') {
             $id = (int) ($_POST['id'] ?? 0);
-            $img = esc_url_raw((string) ($_POST['image_url'] ?? '')) ?: null;
+            $img = esc_url_raw(trim((string) wp_unslash($_POST['image_url'] ?? ''))) ?: null;
             $price_k = max(1, (int) ($_POST['price_k'] ?? 1));
             $rec = !empty($_POST['is_recommended']) ? 1 : 0;
             $avail = !empty($_POST['is_available']) ? 1 : 0;
-            $wpdb->update($t_menu, [
+            $updated = $wpdb->update($t_menu, [
                 'image_url'      => $img,
                 'price_k'        => $price_k,
                 'is_recommended' => $rec,
                 'is_available'   => $avail,
             ], ['id' => $id]);
-            echo '<div class="notice notice-success is-dismissible"><p>Data &amp; foto menu diperbarui.</p></div>';
+            if ($updated === false) {
+                echo '<div class="notice notice-error is-dismissible"><p>Gagal memperbarui menu: ' . esc_html($wpdb->last_error) . '</p></div>';
+            } else {
+                echo '<div class="notice notice-success is-dismissible"><p>Data &amp; foto menu diperbarui.</p></div>';
+            }
         } elseif ($action === 'delete_menu') {
             $wpdb->delete($t_menu, ['id' => (int) ($_POST['id'] ?? 0)]);
             echo '<div class="notice notice-success is-dismissible"><p>Menu dihapus.</p></div>';
@@ -928,6 +940,7 @@ function kl_render_admin_page(): void
                                             <img src="<?php echo esc_url($m['image_url'] ?: ''); ?>" class="kl-adm-thumb" id="<?php echo esc_attr($field_id); ?>_prev" alt="" style="width:36px;height:36px;<?php echo $m['image_url'] ? '' : 'display:none;'; ?>" />
                                             <input type="text" id="<?php echo esc_attr($field_id); ?>" name="image_url" value="<?php echo esc_attr($m['image_url'] ?: ''); ?>" placeholder="Default kategori" style="width:200px;" />
                                             <button type="button" class="button button-small kl-media-btn" data-target="<?php echo esc_attr($field_id); ?>">Pilih Foto</button>
+                                            <button type="button" class="button button-small kl-media-clear" data-target="<?php echo esc_attr($field_id); ?>">Hapus</button>
                                             <label><input type="checkbox" name="is_recommended" value="1" <?php checked((int) $m['is_recommended'], 1); ?> /> ★</label>
                                             <label><input type="checkbox" name="is_available" value="1" <?php checked((int) $m['is_available'], 1); ?> /> Aktif</label>
                                             <button type="submit" class="button button-primary button-small">Simpan</button>
@@ -1023,7 +1036,7 @@ function kl_render_admin_page(): void
             });
             frame.on('select', function(){
                 const att = frame.state().get('selection').first().toJSON();
-                $('#' + targetId).val(att.url);
+                $('#' + targetId).val(att.url).trigger('change');
                 $('#' + targetId + '_prev').attr('src', att.url).show();
             });
             frame.open();
@@ -1031,7 +1044,7 @@ function kl_render_admin_page(): void
         $(document).on('click', '.kl-media-clear', function(e){
             e.preventDefault();
             const targetId = $(this).data('target');
-            $('#' + targetId).val('');
+            $('#' + targetId).val('').trigger('change');
             $('#' + targetId + '_prev').hide().attr('src', '');
         });
     });
