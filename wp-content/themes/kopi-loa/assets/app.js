@@ -123,7 +123,10 @@
   const grid = document.getElementById("kl-catalog-grid");
   const visibleCountEl = document.getElementById("kl-visible-count");
   const emptyStateEl = document.getElementById("kl-empty-state");
-  let activeMenuItems = [...MENU_ITEMS];
+  let activeMenuItems =
+    Array.isArray(KL_CONFIG.initialMenus) && KL_CONFIG.initialMenus.length > 0
+      ? KL_CONFIG.initialMenus
+      : [...MENU_ITEMS];
 
   function updateFilterCounts(items) {
     const counts = { all: items.length };
@@ -196,7 +199,8 @@
 
   async function loadMenusFromApi() {
     try {
-      const res = await fetch(MENUS_API_URL, { cache: "no-store" });
+      const sep = MENUS_API_URL.includes("?") ? "&" : "?";
+      const res = await fetch(`${MENUS_API_URL}${sep}_=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error("API unavailable");
       const data = await res.json();
       if (data && data.ok && Array.isArray(data.items) && data.items.length > 0) {

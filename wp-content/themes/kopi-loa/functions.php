@@ -115,6 +115,30 @@ function kl_theme_setup(): void
 }
 add_action('after_setup_theme', 'kl_theme_setup');
 
+function kl_get_menus_from_db(): array
+{
+    global $wpdb;
+    $t_menu = $wpdb->prefix . 'kl_menus';
+    $rows = $wpdb->get_results("SELECT * FROM {$t_menu} WHERE is_available = 1 ORDER BY id ASC", ARRAY_A);
+    if (!$rows) {
+        return [];
+    }
+    return array_map(function (array $row): array {
+        $tags = json_decode((string) ($row['tags_json'] ?? '[]'), true);
+        return [
+            'id'           => (int) $row['id'],
+            'cat'          => (string) $row['category_slug'],
+            'name'         => (string) $row['name'],
+            'price'        => (int) $row['price_k'],
+            'rec'          => ((int) $row['is_recommended']) === 1,
+            'is_available' => ((int) $row['is_available']) === 1,
+            'note'         => (string) $row['note'],
+            'tags'         => is_array($tags) ? array_values($tags) : [],
+            'image_url'    => $row['image_url'] ?: null,
+        ];
+    }, $rows);
+}
+
 function kl_enqueue_assets(): void
 {
     $settings = kl_get_settings();
@@ -142,12 +166,13 @@ function kl_enqueue_assets(): void
     );
 
     wp_localize_script('kopi-loa-app', 'KOPI_LOA_CONFIG', [
-        'menusUrl'       => esc_url_raw(rest_url('kopi-loa/v1/menus')),
-        'ordersUrl'      => esc_url_raw(rest_url('kopi-loa/v1/orders')),
-        'reviewsUrl'     => esc_url_raw(rest_url('kopi-loa/v1/reviews')),
+        'menusUrl'       => esc_url_raw(set_url_scheme(rest_url('kopi-loa/v1/menus'))),
+        'ordersUrl'      => esc_url_raw(set_url_scheme(rest_url('kopi-loa/v1/orders'))),
+        'reviewsUrl'     => esc_url_raw(set_url_scheme(rest_url('kopi-loa/v1/reviews'))),
         'waNumber'       => $settings['wa_number'],
         'adminUrl'       => esc_url_raw(admin_url('admin.php?page=kopi-loa-admin')),
         'categoryImages' => kl_get_category_images(),
+        'initialMenus'   => kl_get_menus_from_db(),
     ]);
 }
 add_action('wp_enqueue_scripts', 'kl_enqueue_assets');
@@ -471,25 +496,9 @@ add_action('rest_api_init', function (): void {
         'permission_callback' => '__return_true',
         'callback'            => function (): WP_REST_Response {
             global $wpdb;
-            $t_menu = $wpdb->prefix . 'kl_menus';
-            $t_cat  = $wpdb->prefix . 'kl_categories';
+            $t_cat = $wpdb->prefix . 'kl_categories';
 
-            $rows = $wpdb->get_results("SELECT * FROM {$t_menu} WHERE is_available = 1 ORDER BY id ASC", ARRAY_A);
-            $items = array_map(function (array $row): array {
-                $tags = json_decode((string) ($row['tags_json'] ?? '[]'), true);
-                return [
-                    'id'           => (int) $row['id'],
-                    'cat'          => (string) $row['category_slug'],
-                    'name'         => (string) $row['name'],
-                    'price'        => (int) $row['price_k'],
-                    'rec'          => ((int) $row['is_recommended']) === 1,
-                    'is_available' => ((int) $row['is_available']) === 1,
-                    'note'         => (string) $row['note'],
-                    'tags'         => is_array($tags) ? array_values($tags) : [],
-                    'image_url'    => $row['image_url'] ?: null,
-                ];
-            }, $rows ?: []);
-
+            $items = kl_get_menus_from_db();
             $cats = $wpdb->get_results("SELECT slug, name, sort_order FROM {$t_cat} ORDER BY sort_order ASC", ARRAY_A);
 
             $res = new WP_REST_Response([
