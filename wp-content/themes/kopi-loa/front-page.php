@@ -42,10 +42,8 @@
         <nav class="kl-bb-nav" aria-label="Navigasi Utama">
           <a href="#tentang">Tentang</a>
           <a href="#katalog">Katalog Menu</a>
-          <a href="#brew">Manual Brew</a>
           <a href="#reservasi">Reservasi &amp; Event</a>
           <a href="#ulasan">Ulasan</a>
-          <a href="#galeri">Galeri</a>
         </nav>
 
         <div class="kl-bb-actions">
@@ -78,11 +76,8 @@
       <div class="kl-mobile-drawer" id="kl-mobile-drawer" hidden>
         <a href="#tentang">Tentang Kopi Loa</a>
         <a href="#katalog">E-Katalog Menu</a>
-        <a href="#brew">Manual Brew &amp; Food</a>
         <a href="#reservasi">Reservasi &amp; Event</a>
-        <a href="#paket">Paket Nongkrong</a>
         <a href="#ulasan">Ulasan &amp; Rating</a>
-        <a href="#galeri">Galeri Suasana</a>
         <a href="#kontak">Kontak &amp; Lokasi</a>
       </div>
 
@@ -133,7 +128,7 @@
       <div class="kl-story-split kl-reveal">
         <div class="kl-story-visual">
           <div class="kl-story-photo">
-            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=800&q=72" alt="Barista menyeduh kopi di Kopi Loa Indonesia" />
+            <img loading="lazy" decoding="async" src="<?php echo esc_url($kl_s['story_image']); ?>" alt="Barista menyeduh kopi di Kopi Loa Indonesia" />
             <div class="kl-story-photo-badge">
               <span>FRESHLY BREWED</span>
               <strong>Mulai Rp 15.000</strong>
@@ -215,7 +210,11 @@
         <div class="kl-session-left">
           <span class="kl-session-dot" aria-hidden="true"></span>
           <strong>Info Katalog Menu:</strong>
-          <span>Klik kartu menu untuk melihat detail lengkap. <em>Katalog hanya untuk informasi &amp; tidak melayani pemesanan menu online.</em></span>
+          <span>Klik kartu menu untuk melihat detail lengkap. <em>Katalog hanya untuk informasi &amp; tidak melayani pemesanan menu online di website.</em></span>
+          <span class="kl-delivery-badges">
+            <span class="kl-delivery-pill kl-delivery-grab">Available on GrabFood</span>
+            <span class="kl-delivery-pill kl-delivery-go">Available on GoFood</span>
+          </span>
         </div>
         <div class="kl-session-right" id="kl-visible-count">Menampilkan 60 menu</div>
       </div>
@@ -227,175 +226,6 @@
         <h3>Menu tidak ditemukan</h3>
         <p>Coba kata kunci lain atau reset filter kategori untuk melihat semua 60 menu Kopi Loa.</p>
         <button type="button" class="kl-btn-dark" id="kl-reset-filter">Tampilkan Semua Menu</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Manual Brew, Signature & Food Price Tables (Paper background matching #wahana) -->
-  <section class="kl-section kl-section-paper" id="brew">
-    <div class="kl-container">
-      <div class="kl-section-center kl-reveal">
-        <h2>Manual Brew, Signature &amp; Food</h2>
-        <p>Ringkasan daftar harga cepat untuk kategori unggulan di kedai kami.</p>
-      </div>
-
-      <div class="kl-grid-3 kl-reveal">
-        <!-- Card 1: Manual Brew -->
-        <article class="kl-activity-card">
-          <div class="kl-card-media">
-            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=520&q=68" alt="Seduhan Manual Brew V60" />
-          </div>
-          <span class="kl-mono-label">KATEGORI MANUAL BREW</span>
-          <h3>Seduhan Klasik &amp; Arabica</h3>
-          <p>Diseduh perlahan menggunakan biji kopi pilihan untuk karakter rasa yang bersih dan aromatik.</p>
-          <table class="kl-price-table">
-            <thead>
-              <tr>
-                <th>Menu</th>
-                <th>Harga</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Vietnam Drip</td><td>Rp 21.000</td></tr>
-              <tr><td>V60 Special Arabica</td><td>Rp 25.000</td></tr>
-              <tr><td>Japanese Iced Coffee</td><td>Rp 25.000</td></tr>
-            </tbody>
-          </table>
-        </article>
-
-        <!-- Card 2: Highlighted Signature -->
-        <article class="kl-activity-card kl-activity-highlight">
-          <div class="kl-card-media">
-            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=520&q=68" alt="Signature Kopi Loa" />
-          </div>
-          <span class="kl-mono-label">MENU RECOMMENDED ★</span>
-          <h3>Signature Kopi Loa</h3>
-          <p>Enam racikan signature andalan yang seluruhnya menjadi menu rekomendasi di kedai kami.</p>
-          <table class="kl-price-table">
-            <thead>
-              <tr>
-                <th>Menu</th>
-                <th>Harga</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Sukoren ★</td><td>Rp 26.000</td></tr>
-              <tr><td>Kopiloa ★</td><td>Rp 26.000</td></tr>
-              <tr><td>Kopi Krim ★</td><td>Rp 25.000</td></tr>
-              <tr><td>Nimpuna ★</td><td>Rp 26.000</td></tr>
-              <tr><td>Klepon Coffee ★</td><td>Rp 26.000</td></tr>
-              <tr><td>Butterscotch ★</td><td>Rp 26.000</td></tr>
-            </tbody>
-          </table>
-        </article>
-
-        <!-- Card 3: Food & Rice Bowl -->
-        <article class="kl-activity-card">
-          <div class="kl-card-media">
-            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=520&q=68" alt="Rice Bowl dan Makanan Kopi Loa" />
-          </div>
-          <span class="kl-mono-label">KATEGORI FOOD</span>
-          <h3>Makanan Berat &amp; Rice Bowl</h3>
-          <p>Pilihan saus Teriyaki, Blackpepper, atau Hot Lava untuk menemani waktu ngopi Anda.</p>
-          <table class="kl-price-table">
-            <thead>
-              <tr>
-                <th>Menu</th>
-                <th>Harga</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Rice Bowl Chicken Katsu</td><td>Rp 28.000</td></tr>
-              <tr><td>Rice Bowl Belly</td><td>Rp 33.000</td></tr>
-              <tr><td>Spaghetti (Carb / Bolog)</td><td>Rp 28.000</td></tr>
-              <tr><td>Honey Chicken Karaage</td><td>Rp 28.000</td></tr>
-              <tr><td>Nasi Telor Pontianak</td><td>Rp 25.000</td></tr>
-              <tr><td>Mie Goreng / Rebus</td><td>Rp 15.000</td></tr>
-            </tbody>
-          </table>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- Dark Section: Paket Nongkrong & WFC (matching #edukasi) -->
-  <section class="kl-section kl-section-dark" id="paket">
-    <div class="kl-container">
-      <div class="kl-catalog-head kl-reveal">
-        <div>
-          <h2>Paket Nongkrong &amp; Sharing</h2>
-        </div>
-
-        <div class="kl-filter-bar" role="group" aria-label="Filter paket">
-          <button type="button" class="kl-edu-filter-btn is-active" data-edu-filter="all" aria-pressed="true">Semua</button>
-          <button type="button" class="kl-edu-filter-btn" data-edu-filter="solo" aria-pressed="false">WFC / Solo</button>
-          <button type="button" class="kl-edu-filter-btn" data-edu-filter="sharing" aria-pressed="false">Rame-Rame</button>
-        </div>
-      </div>
-
-      <div class="kl-grid-3 kl-reveal">
-        <article class="kl-dark-card" data-edu-cat="solo">
-          <div class="kl-dark-card-head">
-            <span class="kl-badge-sorbet">WFC FAVORIT</span>
-            <span class="kl-mono-index">01</span>
-          </div>
-          <h3>Kombo Santuy Solo</h3>
-          <p>Pas untuk kerja dari kafe atau me-time sore hari dengan kopi signature dan camilan renyah.</p>
-          <div class="kl-note-box-dark">
-            1x Sukoren / Kopiloa (26k) + 1x Kentang Santuy (17k)
-          </div>
-          <div class="kl-dark-price">Rp 43.000 <small>/paket</small></div>
-          <button
-            type="button"
-            class="kl-btn-outline"
-            data-open-reserve="Reservasi Meja / Tempat"
-            data-reserve-note="Tertarik dengan Kombo Santuy Solo (Sukoren + Kentang Santuy)"
-          >
-            Tanya &amp; Reservasi via WA ↗
-          </button>
-        </article>
-
-        <article class="kl-dark-card" data-edu-cat="solo">
-          <div class="kl-dark-card-head">
-            <span class="kl-badge-sorbet">KENYANG &amp; SEGAR</span>
-            <span class="kl-mono-index">02</span>
-          </div>
-          <h3>Kombo Makan Siang</h3>
-          <p>Paduan Rice Bowl hangat pilihan saus dengan minuman Refresher tropis yang menyegarkan.</p>
-          <div class="kl-note-box-dark">
-            1x Rice Bowl Chicken Katsu (28k) + 1x Mango Tropical (21k)
-          </div>
-          <div class="kl-dark-price">Rp 49.000 <small>/paket</small></div>
-          <button
-            type="button"
-            class="kl-btn-outline"
-            data-open-reserve="Reservasi Meja / Tempat"
-            data-reserve-note="Tertarik dengan Kombo Makan Siang (Rice Bowl Katsu + Mango Tropical)"
-          >
-            Tanya &amp; Reservasi via WA ↗
-          </button>
-        </article>
-
-        <article class="kl-dark-card" data-edu-cat="sharing">
-          <div class="kl-dark-card-head">
-            <span class="kl-badge-sorbet">SHARING GROUP</span>
-            <span class="kl-mono-index">03</span>
-          </div>
-          <h3>Paket Rame-Rame</h3>
-          <p>Porsi snack besar untuk dinikmati bersama teman tongkrongan, lengkap dengan minuman favorit.</p>
-          <div class="kl-note-box-dark">
-            1x Paket Rame-rame (30k) + 2x Minuman Signature/Non-Coffee
-          </div>
-          <div class="kl-dark-price">Mulai Rp 30.000 <small>/snack</small></div>
-          <button
-            type="button"
-            class="kl-btn-outline"
-            data-open-reserve="Gathering / Company Event"
-            data-reserve-note="Tertarik dengan Paket Rame-rame untuk rombongan"
-          >
-            Tanya &amp; Reservasi via WA ↗
-          </button>
-        </article>
       </div>
     </div>
   </section>
@@ -584,27 +414,6 @@
     </div>
   </section>
 
-  <!-- Gallery Section (matching #galeri) -->
-  <section class="kl-section kl-section-paper" id="galeri">
-    <div class="kl-container">
-      <div class="kl-section-center kl-reveal">
-        <h2>Momen &amp; Seduhan di Kopi Loa</h2>
-        <p>Klik foto di bawah untuk melihat tampilan lebih besar.</p>
-      </div>
-
-      <div class="kl-grid-3 kl-reveal">
-        <?php for ($i = 1; $i <= 3; $i++): ?>
-          <figure class="kl-gallery-card">
-            <button type="button" class="kl-gallery-btn" data-lightbox-src="<?php echo esc_url($kl_s["gallery_{$i}_img"]); ?>" data-lightbox-caption="<?php echo esc_attr($kl_s["gallery_{$i}_cap"]); ?>">
-              <img loading="lazy" decoding="async" src="<?php echo esc_url($kl_s["gallery_{$i}_img"]); ?>" alt="<?php echo esc_attr($kl_s["gallery_{$i}_cap"]); ?>" />
-            </button>
-            <figcaption><?php echo esc_html($kl_s["gallery_{$i}_cap"]); ?></figcaption>
-          </figure>
-        <?php endfor; ?>
-      </div>
-    </div>
-  </section>
-
   <!-- Bottom CTA Banner (#kontak) -->
   <section class="kl-section kl-section-paper kl-cta-wrap" id="kontak">
     <div class="kl-container">
@@ -725,11 +534,11 @@
             </div>
             <div class="kl-spec-item">
               <span>Ketersediaan</span>
-              <strong>Dine-in Kedai</strong>
+              <strong>Dine-in Kedai · GrabFood &amp; GoFood</strong>
             </div>
           </div>
           <div class="kl-readonly-notice">
-            <strong>Katalog Informasi:</strong> Menu ini tidak melayani pemesanan online. Silakan datang langsung ke kedai Kopi Loa Indonesia untuk menikmati sajian ini.
+            <strong>Katalog Informasi:</strong> Menu ini tidak melayani pemesanan langsung di website. Silakan datang langsung ke kedai Kopi Loa Indonesia atau pesan melalui <strong>GrabFood &amp; GoFood</strong>.
           </div>
           <button type="button" class="kl-btn-dark kl-btn-full" data-close-detail>Tutup Detail Menu</button>
         </div>

@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('KL_THEME_VERSION', '1.2.7');
+define('KL_THEME_VERSION', '1.2.8');
 
 function kl_default_settings(): array
 {
@@ -40,6 +40,7 @@ function kl_default_settings(): array
         'hero_cta_text'  => 'Lihat Katalog Menu ↘',
         'hero_burst'     => "Order\nnow",
         'hero_meta'      => '@kopiloaindonesia · Buka 09:00 – 23:00 WIB',
+        'story_image'    => 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=800&q=72',
 
         // Footer
         'footer_desc'        => 'Kedai kopi dengan 60+ pilihan menu Signature, Coffee, Refresher, Non Coffee, Manual Brew, Snack, dan Food.',
@@ -173,10 +174,49 @@ add_action('init', function (): void {
  * Enqueue WP Media Library only on the Kopi Loa admin page.
  */
 add_action('admin_enqueue_scripts', function (string $hook): void {
-    if ($hook !== 'toplevel_page_kopi-loa-admin') {
+    if (strpos($hook, 'kopi-loa-admin') === false) {
         return;
     }
     wp_enqueue_media();
+});
+
+/**
+ * AJAX handler for instant per-menu photo & data updates in WP Admin.
+ */
+add_action('wp_ajax_kl_update_menu_photo', function (): void {
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(['message' => 'Akses ditolak.'], 403);
+    }
+    check_ajax_referer('kl_admin_nonce', '_wpnonce');
+
+    global $wpdb;
+    $t_menu = $wpdb->prefix . 'kl_menus';
+    $id     = (int) ($_POST['id'] ?? 0);
+    if ($id <= 0) {
+        wp_send_json_error(['message' => 'ID menu tidak valid.'], 400);
+    }
+
+    $raw_url = trim((string) wp_unslash($_POST['image_url'] ?? ''));
+    $img     = $raw_url !== '' ? esc_url_raw($raw_url) : null;
+    $price_k = max(1, (int) ($_POST['price_k'] ?? 1));
+    $rec     = !empty($_POST['is_recommended']) ? 1 : 0;
+    $avail   = !empty($_POST['is_available']) ? 1 : 0;
+
+    $updated = $wpdb->update($t_menu, [
+        'image_url'      => $img,
+        'price_k'        => $price_k,
+        'is_recommended' => $rec,
+        'is_available'   => $avail,
+    ], ['id' => $id]);
+
+    if ($updated === false) {
+        wp_send_json_error(['message' => $wpdb->last_error ?: 'Gagal menyimpan ke database.'], 500);
+    }
+
+    wp_send_json_success([
+        'id'        => $id,
+        'image_url' => $img ?: '',
+    ]);
 });
 
 /**
@@ -614,13 +654,13 @@ function kl_render_admin_page(): void
 
     $active_tab = isset($_GET['tab']) ? sanitize_key((string) $_GET['tab']) : 'branding';
 
-    if (isset($_POST['kl_action']) && check_admin_referer('kl_admin_nonce')) {
+    if (isset($_POST['kl_action']) && current_user_can('manage_options') && check_admin_referer('kl_admin_nonce')) {
         $action = sanitize_text_field((string) $_POST['kl_action']);
 
         if ($action === 'save_settings') {
             $current = kl_get_settings();
             $url_fields = [
-                'logo_url', 'instagram_url', 'hero_image',
+                'logo_url', 'instagram_url', 'hero_image', 'story_image',
                 'gallery_1_img', 'gallery_2_img', 'gallery_3_img',
                 'social_wa_icon', 'social_ig_icon', 'social_extra_icon', 'social_extra_url',
                 'cat_img_signature', 'cat_img_coffee', 'cat_img_refresher',
@@ -725,7 +765,7 @@ function kl_render_admin_page(): void
 
         <h2 class="nav-tab-wrapper">
             <a href="<?php echo esc_url($base_url . '&tab=branding'); ?>" class="nav-tab <?php echo $active_tab === 'branding' ? 'nav-tab-active' : ''; ?>">Logo, Header &amp; Hero</a>
-            <a href="<?php echo esc_url($base_url . '&tab=footer'); ?>" class="nav-tab <?php echo $active_tab === 'footer' ? 'nav-tab-active' : ''; ?>">Footer &amp; Galeri</a>
+            <a href="<?php echo esc_url($base_url . '&tab=footer'); ?>" class="nav-tab <?php echo $active_tab === 'footer' ? 'nav-tab-active' : ''; ?>">Footer</a>
             <a href="<?php echo esc_url($base_url . '&tab=menus'); ?>" class="nav-tab <?php echo $active_tab === 'menus' ? 'nav-tab-active' : ''; ?>">Foto &amp; Daftar Katalog (<?php echo count($menus); ?>)</a>
             <a href="<?php echo esc_url($base_url . '&tab=orders'); ?>" class="nav-tab <?php echo $active_tab === 'orders' ? 'nav-tab-active' : ''; ?>">Reservasi &amp; Event (<?php echo count($orders); ?>)</a>
             <a href="<?php echo esc_url($base_url . '&tab=reviews'); ?>" class="nav-tab <?php echo $active_tab === 'reviews' ? 'nav-tab-active' : ''; ?>">Ulasan (<?php echo count($reviews); ?>)</a>
@@ -771,8 +811,9 @@ function kl_render_admin_page(): void
                 </div>
 
                 <hr />
-                <h2>Tampilan Atas (Hero)</h2>
+                <h2>Tampilan Atas (Hero) &amp; Foto Tentang</h2>
                 <?php kl_render_media_field('hero_image', 'Foto Utama Hero (PNG Transparan disarankan)', $s['hero_image']); ?>
+                <?php kl_render_media_field('story_image', 'Foto Bagian Tentang Kedai', $s['story_image']); ?>
 
                 <div class="kl-adm-grid-2">
                     <div class="kl-adm-field">
@@ -862,17 +903,7 @@ function kl_render_admin_page(): void
                     <?php kl_render_media_field('social_extra_icon', 'Icon Slot 3 Custom (Opsional)', $s['social_extra_icon']); ?>
                 </div>
 
-                <hr />
-                <h2>Foto Galeri Suasana (3 Slot)</h2>
-                <?php for ($i = 1; $i <= 3; $i++): ?>
-                    <?php kl_render_media_field("gallery_{$i}_img", "Foto Galeri {$i}", $s["gallery_{$i}_img"]); ?>
-                    <div class="kl-adm-field">
-                        <label>Caption Galeri <?php echo $i; ?></label>
-                        <input type="text" name="gallery_<?php echo $i; ?>_cap" value="<?php echo esc_attr($s["gallery_{$i}_cap"]); ?>" class="large-text" />
-                    </div>
-                <?php endfor; ?>
-
-                <p><button type="submit" class="button button-primary button-hero">Simpan Footer &amp; Galeri</button></p>
+                <p><button type="submit" class="button button-primary button-hero">Simpan Footer</button></p>
             </form>
 
         <?php elseif ($active_tab === 'menus'): ?>
@@ -920,19 +951,22 @@ function kl_render_admin_page(): void
             </div>
 
             <div class="kl-adm-card" style="max-width:1200px;">
-                <h2>Edit Foto &amp; Harga per Menu (<?php echo count($menus); ?>)</h2>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                    <h2 style="margin:0;">Edit Foto &amp; Harga per Menu (<?php echo count($menus); ?>)</h2>
+                    <input type="search" id="kl-admin-menu-search" placeholder="Cari nama menu atau kategori..." class="regular-text" />
+                </div>
                 <div style="overflow-x:auto;">
-                    <table class="widefat striped">
+                    <table class="widefat striped" id="kl-admin-menu-table">
                         <thead>
                             <tr><th>Menu</th><th>Kategori</th><th>Harga (rb)</th><th>Foto Khusus</th><th>Opsi</th><th>Simpan</th></tr>
                         </thead>
                         <tbody>
                             <?php foreach ($menus as $m): $mid = (int) $m['id']; $field_id = "menu_img_{$mid}"; ?>
-                                <tr>
+                                <tr data-search="<?php echo esc_attr(strtolower($m['name'] . ' ' . $m['category_slug'])); ?>">
                                     <td><strong><?php echo esc_html($m['name']); ?></strong></td>
                                     <td><?php echo esc_html($m['category_slug']); ?></td>
                                     <td colspan="4">
-                                        <form method="post" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                        <form method="post" class="kl-menu-row-form" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                                             <?php wp_nonce_field('kl_admin_nonce'); ?>
                                             <input type="hidden" name="kl_action" value="update_menu_photo" />
                                             <input type="hidden" name="id" value="<?php echo $mid; ?>" />
@@ -944,6 +978,7 @@ function kl_render_admin_page(): void
                                             <label><input type="checkbox" name="is_recommended" value="1" <?php checked((int) $m['is_recommended'], 1); ?> /> ★</label>
                                             <label><input type="checkbox" name="is_available" value="1" <?php checked((int) $m['is_available'], 1); ?> /> Aktif</label>
                                             <button type="submit" class="button button-primary button-small">Simpan</button>
+                                            <span class="kl-save-status" style="font-size:12px;font-weight:600;"></span>
                                         </form>
                                     </td>
                                 </tr>
@@ -1026,26 +1061,82 @@ function kl_render_admin_page(): void
 
     <script>
     jQuery(function($){
+        function saveMenuRow($form) {
+            const $status = $form.find('.kl-save-status');
+            const $btn = $form.find('button[type="submit"]');
+            $btn.prop('disabled', true);
+            $status.css('color', '#666').text('Menyimpan...');
+
+            $.post(ajaxurl, $form.serialize() + '&action=kl_update_menu_photo')
+                .done(function(res){
+                    if (res && res.success) {
+                        $status.css('color', '#1e7e34').text('Tersimpan ✓');
+                        setTimeout(function(){ $status.text(''); }, 3000);
+                    } else {
+                        const msg = (res && res.data && res.data.message) ? res.data.message : 'Gagal menyimpan';
+                        $status.css('color', '#b32d2e').text(msg);
+                    }
+                })
+                .fail(function(){
+                    $status.css('color', '#b32d2e').text('Gagal koneksi');
+                })
+                .always(function(){
+                    $btn.prop('disabled', false);
+                });
+        }
+
+        $(document).on('submit', '.kl-menu-row-form', function(e){
+            e.preventDefault();
+            saveMenuRow($(this));
+        });
+
         $(document).on('click', '.kl-media-btn', function(e){
             e.preventDefault();
+            if (typeof wp === 'undefined' || !wp.media) {
+                alert('WordPress Media Library belum siap. Silakan refresh halaman.');
+                return;
+            }
             const targetId = $(this).data('target');
+            const $input = $('#' + targetId);
+            const $form = $input.closest('.kl-menu-row-form');
             const frame = wp.media({
                 title: 'Pilih atau Upload Foto',
                 button: { text: 'Gunakan Foto Ini' },
                 multiple: false
             });
             frame.on('select', function(){
-                const att = frame.state().get('selection').first().toJSON();
-                $('#' + targetId).val(att.url).trigger('change');
-                $('#' + targetId + '_prev').attr('src', att.url).show();
+                const selection = frame.state().get('selection').first();
+                if (!selection) return;
+                const att = selection.toJSON();
+                const url = att.url || (att.sizes && att.sizes.full && att.sizes.full.url) || '';
+                if (!url) return;
+                $input.val(url).trigger('change');
+                $('#' + targetId + '_prev').attr('src', url).show();
+                if ($form.length) {
+                    saveMenuRow($form);
+                }
             });
             frame.open();
         });
+
         $(document).on('click', '.kl-media-clear', function(e){
             e.preventDefault();
             const targetId = $(this).data('target');
-            $('#' + targetId).val('').trigger('change');
+            const $input = $('#' + targetId);
+            const $form = $input.closest('.kl-menu-row-form');
+            $input.val('').trigger('change');
             $('#' + targetId + '_prev').hide().attr('src', '');
+            if ($form.length) {
+                saveMenuRow($form);
+            }
+        });
+
+        $('#kl-admin-menu-search').on('input', function(){
+            const q = $(this).val().trim().toLowerCase();
+            $('#kl-admin-menu-table tbody tr').each(function(){
+                const hay = $(this).data('search') || '';
+                $(this).toggle(!q || hay.indexOf(q) !== -1);
+            });
         });
     });
     </script>
